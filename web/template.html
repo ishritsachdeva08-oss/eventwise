@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EventWise – supply estimate for school events</title>
+<style>
+:root{--bg:#f6f7f3;--card:#fff;--ink:#1d2624;--mute:#5c6a66;--line:#d9dfda;--hall:#2c6b5a;--seat:#2c6b5a;--warn:#9a5b00;--warnbg:#fff3d9;--err:#a3281f}
+@media (prefers-color-scheme:dark){:root{--bg:#161b19;--card:#1f2623;--ink:#e8eeeb;--mute:#9babA5;--line:#34403b;--hall:#6fc3aa;--seat:#6fc3aa;--warn:#f0b75a;--warnbg:#3a2e14;--err:#ff8f86}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;margin:0 0 6px}
+h2{font:700 1.15rem Georgia,serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-weight:600;margin:12px 0 4px}label:first-of-type{margin-top:0}
+.hint{font-weight:400;color:var(--mute);font-size:.85rem}
+input,select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--hall);outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:14px}.chk input{width:auto}
+button{margin-top:16px;width:100%;padding:11px;font:inherit;font-weight:700;color:#fff;background:var(--hall);border:0;border-radius:6px;cursor:pointer}
+@media(prefers-color-scheme:dark){button{color:#10201b}}
+#err{color:var(--err);font-weight:600;min-height:1.4em;margin-top:10px}
+.big{font:700 3.4rem/1 Georgia,serif;color:var(--hall)}
+.big small{font:400 1rem system-ui;color:var(--mute);margin-left:6px}
+.hall{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 6px}
+.hall i{width:14px;height:14px;border-radius:3px 3px 1px 1px;background:var(--seat)}
+.part{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.part:last-child{border:0;margin:0;padding:0}
+.mute{color:var(--mute);font-size:.88rem}
+.pname{font-weight:700;color:var(--hall);margin-bottom:2px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:.92rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:12px;font-size:.95rem}.kv b{color:var(--mute);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto;margin-top:20px}
+footer{margin-top:20px;color:var(--mute);font-size:.88rem}
+</style></head><body><main>
+<h1>EventWise</h1>
+<p class="sub">Estimate how many chairs and other reusable supplies to arrange for a school event, using only what is known before the event.</p>
+<div class="grid">
+<section class="card" aria-labelledby="f">
+<h2 id="f">Event details</h2>
+<label for="res">Resource to estimate</label><select id="res"></select>
+<label for="type">Event type</label><select id="type"></select>
+<label for="att">Expected attendance <span class="hint">(people)</span></label><input id="att" type="number" inputmode="numeric" min="1" value="450">
+<label for="dur">Duration <span class="hint">(hours, 0.5–12)</span></label><input id="dur" type="number" step="0.5" min="0.5" max="12" value="3">
+<label class="chk"><input id="rec" type="checkbox" checked> Held every year</label>
+<label for="buf">Safety buffer <span class="hint" id="bufhint">(% extra chairs, 0–50)</span></label><input id="buf" type="number" min="0" max="50" value="5">
+<button id="go" type="button">Estimate</button>
+<div id="err" role="alert"></div>
+</section>
+<section class="card" aria-live="polite" aria-labelledby="r">
+<h2 id="r">Estimate: <span id="rname">Chairs</span></h2>
+<div id="bigs"><div class="mute">Enter the event details and press Estimate.</div></div>
+<div id="warns"></div>
+</section></div>
+<div class="card wrap"><h2>How well did the models do? (<span id="mt">chairs</span>)</h2>
+<p class="mute">Scores on <span id="nt"></span> unseen test events (synthetic data). MAE and RMSE are in the unit shown for each resource; lower is better.</p>
+<table id="tbl"></table></div>
+<footer>Method: Linear Regression (primary) with a Decision Tree shown for comparison. Correlation in the data is not proof that one factor causes another. <span id="fbw" hidden>Feedback: <span id="fb"></span></span></footer>
+</main>
+<script>
+const FEEDBACK_URL = "";
+const M = /*MODEL*/;
+function predictLinear(m, x){let s=m.linear.intercept;for(const f of m.features)s+=m.linear.coef[f]*(x[f]||0);return s}
+function predictTree(m, x){const t=m.tree;let i=0;while(t.left[i]!==-1){i=x[m.features[t.feature[i]]]<=t.threshold[i]?t.left[i]:t.right[i]}return t.value[i]}
+function featureValue(f,p){
+  if(f==="expected_attendance")return p.att;
+  if(f==="duration_hours")return p.dur;
+  if(f==="recurring_annually")return p.rec?1:0;
+  if(f==="is_long_event")return p.dur>=4?1:0;
+  if(f.indexOf("event_type_")===0)return p.type===f.slice(11)?1:0;
+  if(f.indexOf("attdur_x_")===0)return p.type===f.slice(9)?p.att*p.dur:0;   /* attendance x duration for this event type */
+  if(f.indexOf("att_x_")===0)return p.type===f.slice(6)?p.att:0;            /* attendance for this event type only */
+  return 0}
+function toRow(m, p){const x={};m.features.forEach(f=>{x[f]=featureValue(f,p)});return x}
+function validate(m, p){
+  if(!Number.isFinite(p.att)||!Number.isFinite(p.dur)||!Number.isFinite(p.buf))return "Enter numbers in attendance, duration and buffer.";
+  if(p.att<=0)return "Expected attendance must be greater than 0.";
+  if(!Number.isInteger(p.att))return "Expected attendance must be a whole number of people.";
+  if(p.dur<0.5||p.dur>12)return "Duration must be between 0.5 and 12 hours.";
+  if(p.buf<0||p.buf>50)return "Safety buffer must be between 0 and 50 percent.";
+  if(!m.event_types.includes(p.type)&&p.type!=="Other")return "Choose an event type from the list.";
+  return "";
+}
+function estimateOne(m, p, name){
+  const R=m.resources[name], x=toRow(m,p), lin=Math.max(0,predictLinear({features:m.features,linear:R.linear},x)), tre=Math.max(0,predictTree({features:m.features,tree:R.tree},x));
+  const final=Math.ceil(lin*(1+p.buf/100)), w=[];
+  const [a0,a1]=m.train_range.expected_attendance,[d0,d1]=m.train_range.duration_hours;
+  if(p.att<a0||p.att>a1)w.push("Attendance is outside the training range ("+a0+"–"+a1+"). This is extrapolation; be extra cautious.");
+  if(p.dur<d0||p.dur>d1)w.push("Duration is outside the training range ("+d0+"–"+d1+" hours).");
+  if(R.rmse>0.3*final)w.push("The typical error for "+name.toLowerCase()+" is large compared with this estimate, so treat it as a rough guide and check it by hand.");
+  return {lin,tre,final,w,rmse:R.rmse,unit:R.unit,per:R.per_square,demo:R.placeholder};
+}
+function estimate(m,p){const parts=m.groups[p.res].map(n=>estimateOne(m,p,n));const w=[...new Set(parts.flatMap(r=>r.w))];return {parts,w}}
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  const WHAT={"Chairs":"chairs","Water requirement":"water","Tables":"tables"};
+  Object.keys(M.groups).forEach(r=>{const o=document.createElement("option");o.textContent=r;$("res").appendChild(o)});
+  M.event_types.forEach(t=>{const o=document.createElement("option");o.textContent=t;$("type").appendChild(o)});
+  $("nt").textContent=M.n_test;
+  function renderTable(){const g=$("res").value;$("mt").textContent=g.toLowerCase();
+  $("tbl").innerHTML="<tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>"+M.groups[g].map(n=>{const R=M.resources[n];
+    return '<tr><td colspan="4" style="text-align:left;font-weight:700;color:var(--hall)">'+n+' – measured in '+R.unit+'</td></tr>'+
+    Object.entries(R.metrics).map(([k,t])=>"<tr><td>"+k+"</td><td>"+t.MAE.toFixed(1)+"</td><td>"+t.RMSE.toFixed(1)+"</td><td>"+t.R2.toFixed(3)+"</td></tr>").join("")}).join("")}
+  if(FEEDBACK_URL){$("fb").innerHTML='<a href="'+FEEDBACK_URL+'" target="_blank" rel="noopener">share your feedback</a>';$("fbw").hidden=false}
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  function setResource(){const g=$("res").value;
+    $("rname").textContent=g;$("bufhint").textContent="(% extra "+(WHAT[g]||g.toLowerCase())+", 0–50)";renderTable()}
+  function reset(){   /* any change clears the old result so a stale number is never shown; nothing is calculated until Estimate is pressed */
+    setResource();$("err").textContent="";$("warns").innerHTML="";
+    $("bigs").innerHTML='<div class="mute">Press Estimate to see the '+esc($("res").value.toLowerCase())+' estimate.</div>'}
+  function run(){
+    const g=$("res").value;setResource();
+    const p={res:g,type:$("type").value,att:parseFloat($("att").value),dur:parseFloat($("dur").value),rec:$("rec").checked,buf:parseFloat($("buf").value)};
+    const e=validate(M,p);$("err").textContent=e;$("warns").innerHTML="";
+    if(e){$("bigs").innerHTML='<div class="mute">Fix the input on the left to see the estimate for '+esc(g.toLowerCase())+'.</div>';return}
+    const r=estimate(M,p);
+    $("bigs").innerHTML=r.parts.map((x,i)=>{const n=Math.min(150,Math.max(1,Math.round(x.final/x.per)));const one=x.unit.split(" (")[0].replace(/s$/,"");
+      const lo=Math.max(0,Math.round(x.lin-x.rmse)),hi=Math.round(x.lin+x.rmse);
+      return '<div class="part"><div class="pname">'+esc(M.groups[g][i])+'</div><div class="big"><span>'+x.final+'</span><small>'+esc(x.unit)+'</small></div><div class="hall" aria-hidden="true">'+"<i></i>".repeat(n)+'</div><div class="mute">Each square = '+x.per+' '+(x.per===1?one:esc(x.unit.split(" (")[0]))+(x.final/x.per>150?' (display capped)':'')+'.</div><div class="kv"><b>Method</b><span>Machine-learning model: '+esc(M.final_model)+'</span><b>Raw model estimate</b><span>'+x.lin.toFixed(1)+' '+esc(x.unit)+'</span><b>Safety buffer</b><span>'+p.buf+'% → '+x.lin.toFixed(1)+' × '+(1+p.buf/100).toFixed(2)+' = '+(x.lin*(1+p.buf/100)).toFixed(1)+', rounded up to '+x.final+'</span><b>Typical error</b><span>about ±'+x.rmse.toFixed(x.rmse<10?1:0)+' '+esc(x.unit)+' on test data (rough range '+lo+'–'+hi+' before buffer)</span><b>Decision tree says</b><span>'+x.tre.toFixed(0)+' '+esc(x.unit)+' (comparison only)</span></div></div>'}).join("");
+    $("warns").innerHTML=r.w.map(t=>'<div class="warn">'+esc(t)+"</div>").join("");
+  }
+  $("go").addEventListener("click",run);
+  ["res","type","rec"].forEach(id=>$(id).addEventListener("change",reset));
+  ["att","dur","buf"].forEach(id=>$(id).addEventListener("input",reset));
+  ["att","dur","buf"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")run()}));
+  reset();
+}
+</script></body></html>

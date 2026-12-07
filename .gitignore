@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.spyproject/
+# built / printed files are not stored in the repository (the website is rebuilt by GitHub Actions)
+*.pdf
+web/index.html
+# NEVER upload real school data to a public repo:
+data/real_*
+data/*private*

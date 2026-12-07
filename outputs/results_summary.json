@@ -1,0 +1,366 @@
+{
+ "rows_raw": 247,
+ "rows_clean": 241,
+ "cleaning_log": [
+  [
+   "Removed exact duplicate rows",
+   1
+  ],
+  [
+   "Corrected spelling (explicit table)",
+   1
+  ],
+  [
+   "Dropped rows with missing / non-numeric values",
+   3
+  ],
+  [
+   "Dropped negative / impossible values",
+   2
+  ]
+ ],
+ "n_train": 192,
+ "n_test": 49,
+ "metrics": {
+  "Baseline A: training mean": {
+   "MAE": 162.911,
+   "MSE": 53363.924,
+   "RMSE": 231.006,
+   "R2": -0.001
+  },
+  "Baseline B: 1 chair per attendee (rule)": {
+   "MAE": 72.959,
+   "MSE": 11020.02,
+   "RMSE": 104.976,
+   "R2": 0.793
+  },
+  "Linear Regression": {
+   "MAE": 12.429,
+   "MSE": 389.099,
+   "RMSE": 19.726,
+   "R2": 0.993
+  },
+  "Decision Tree (tuned)": {
+   "MAE": 20.62,
+   "MSE": 851.235,
+   "RMSE": 29.176,
+   "R2": 0.984
+  },
+  "Random Forest (tuned)": {
+   "MAE": 15.668,
+   "MSE": 784.48,
+   "RMSE": 28.009,
+   "R2": 0.985
+  }
+ },
+ "cv": {
+  "Linear Regression": {
+   "mean": 24.833799375831443,
+   "std": 7.471939508172798
+  },
+  "Decision Tree (tuned)": {
+   "mean": 46.69178242360224,
+   "std": 10.677710911011072
+  },
+  "Random Forest (tuned)": {
+   "mean": 32.901747632725055,
+   "std": 5.449478515841143
+  }
+ },
+ "time_split": {
+  "n_train": 199,
+  "n_test": 42,
+  "rmse": {
+   "Linear Regression": 29.887265570720054,
+   "Decision Tree (tuned)": 51.67222371366134,
+   "Random Forest (tuned)": 28.331658987362356
+  }
+ },
+ "classification": {
+  "accuracy": 1.0,
+  "cm": [
+   [
+    8,
+    0,
+    0
+   ],
+   [
+    0,
+    20,
+    0
+   ],
+   [
+    0,
+    0,
+    21
+   ]
+  ],
+  "labels": [
+   "Small",
+   "Medium",
+   "Large"
+  ],
+  "TP": 21,
+  "TN": 28,
+  "FP": 0,
+  "FN": 0
+ },
+ "lr_coef": {
+  "expected_attendance": 0.699,
+  "duration_hours": 1.116,
+  "recurring_annually": -1.218,
+  "is_long_event": 3.651,
+  "event_type_Annual Day": -2.937,
+  "event_type_Assembly": -17.483,
+  "event_type_Exhibition": 12.771,
+  "event_type_Parent-Teacher Meet": -3.687,
+  "event_type_Sports Day": 12.505,
+  "event_type_Workshop": -1.168,
+  "att_x_Annual Day": 0.235,
+  "att_x_Assembly": 0.275,
+  "att_x_Exhibition": -0.261,
+  "att_x_Parent-Teacher Meet": 0.261,
+  "att_x_Sports Day": -0.174,
+  "att_x_Workshop": 0.364,
+  "attdur_x_Annual Day": 0.049,
+  "attdur_x_Assembly": 0.032,
+  "attdur_x_Exhibition": 0.001,
+  "attdur_x_Parent-Teacher Meet": 0.013,
+  "attdur_x_Sports Day": 0.011,
+  "attdur_x_Workshop": 0.004
+ },
+ "lr_intercept": -5.851963431780121,
+ "final_model": "Linear Regression",
+ "extra_rows": [
+  [
+   "Chairs",
+   "Baseline (training mean)",
+   162.91,
+   231.01,
+   -0.001
+  ],
+  [
+   "Chairs",
+   "Linear Regression",
+   12.43,
+   19.73,
+   0.993
+  ],
+  [
+   "Chairs",
+   "Decision Tree",
+   20.62,
+   29.18,
+   0.984
+  ],
+  [
+   "Chairs",
+   "Random Forest",
+   15.67,
+   28.01,
+   0.985
+  ],
+  [
+   "Water containers",
+   "Baseline (training mean)",
+   9.11,
+   11.76,
+   -0.02
+  ],
+  [
+   "Water containers",
+   "Linear Regression",
+   0.9,
+   1.95,
+   0.972
+  ],
+  [
+   "Water containers",
+   "Decision Tree",
+   1.55,
+   2.3,
+   0.961
+  ],
+  [
+   "Water containers",
+   "Random Forest",
+   1.14,
+   1.8,
+   0.976
+  ],
+  [
+   "Water bottles",
+   "Baseline (training mean)",
+   365.39,
+   474.12,
+   -0.026
+  ],
+  [
+   "Water bottles",
+   "Linear Regression",
+   43.85,
+   60.53,
+   0.983
+  ],
+  [
+   "Water bottles",
+   "Decision Tree",
+   66.92,
+   108.4,
+   0.946
+  ],
+  [
+   "Water bottles",
+   "Random Forest",
+   47.1,
+   67.11,
+   0.979
+  ],
+  [
+   "Tables",
+   "Baseline (training mean)",
+   12.07,
+   17.03,
+   -0.014
+  ],
+  [
+   "Tables",
+   "Linear Regression",
+   0.81,
+   0.93,
+   0.997
+  ],
+  [
+   "Tables",
+   "Decision Tree",
+   1.38,
+   1.92,
+   0.987
+  ],
+  [
+   "Tables",
+   "Random Forest",
+   1.01,
+   1.23,
+   0.995
+  ]
+ ],
+ "type_counts": {
+  "Workshop": 54,
+  "Parent-Teacher Meet": 50,
+  "Exhibition": 39,
+  "Assembly": 36,
+  "Sports Day": 32,
+  "Annual Day": 30
+ },
+ "best_model": "Linear Regression",
+ "dt_params": {
+  "max_depth": 7,
+  "min_samples_leaf": 1
+ },
+ "rf_params": {
+  "max_depth": null,
+  "max_features": 0.5,
+  "min_samples_leaf": 1
+ },
+ "ablation_plain_lr": {
+  "MAE": 23.433006173199196,
+  "RMSE": 36.544811532443696,
+  "R2": 0.9749461384812201
+ },
+ "chairs_per_person": {
+  "Annual Day": {
+   "1 h": 0.98,
+   "3 h": 1.08,
+   "6 h": 1.23
+  },
+  "Assembly": {
+   "1 h": 1.01,
+   "3 h": 1.07,
+   "6 h": 1.16
+  },
+  "Exhibition": {
+   "1 h": 0.44,
+   "3 h": 0.44,
+   "6 h": 0.44
+  },
+  "Parent-Teacher Meet": {
+   "1 h": 0.97,
+   "3 h": 1.0,
+   "6 h": 1.04
+  },
+  "Sports Day": {
+   "1 h": 0.54,
+   "3 h": 0.56,
+   "6 h": 0.59
+  },
+  "Workshop": {
+   "1 h": 1.07,
+   "3 h": 1.08,
+   "6 h": 1.09
+  }
+ },
+ "n_features": 22,
+ "manual_10": [
+  [
+   278.3,
+   278.0,
+   -0.3,
+   0.1
+  ],
+  [
+   121.0,
+   127.0,
+   6.0,
+   36.0
+  ],
+  [
+   261.2,
+   240.0,
+   -21.2,
+   449.4
+  ],
+  [
+   886.9,
+   893.0,
+   6.1,
+   37.2
+  ],
+  [
+   322.2,
+   370.0,
+   47.8,
+   2284.8
+  ],
+  [
+   132.8,
+   136.0,
+   3.2,
+   10.2
+  ],
+  [
+   172.8,
+   188.0,
+   15.2,
+   231.0
+  ],
+  [
+   208.9,
+   207.0,
+   -1.9,
+   3.6
+  ],
+  [
+   698.0,
+   737.0,
+   39.0,
+   1521.0
+  ],
+  [
+   82.7,
+   80.0,
+   -2.7,
+   7.3
+  ]
+ ]
+}
