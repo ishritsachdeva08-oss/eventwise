@@ -33,17 +33,66 @@ st.set_page_config(page_title="EventWise | School Event Planner", page_icon="ðŸŽ
 
 st.markdown("""
 <style>
-:root { --ew-green:#16865b; }
-.stApp { background: #f5f8f6; }
-[data-testid="stHeader"] { background: rgba(245,248,246,.9); }
-.hero { background: linear-gradient(120deg,#0e6045,#16865b); color:white;
-        padding:1.5rem 1.8rem; border-radius:18px; margin-bottom:1rem; }
-.hero h1 { color:white; margin:0; font-size:2.15rem; }
-.hero p { color:#e4f5ed; margin:.35rem 0 0 0; }
-.metric-card { background:white; border:1px solid #dce9e1; border-radius:14px;
-               padding:1rem 1.1rem; min-height:108px; }
-.small-note { color:#557365; font-size:.9rem; }
-div.stButton > button[kind="primary"] { background:#16865b; border-color:#16865b; }
+/* Explicit light palette: prevents a dark browser/Streamlit preference from
+   making labels white on the app's light background. */
+:root { color-scheme: light; --ew-green:#16865b; --ew-ink:#18352a; --ew-muted:#526b60; }
+html, body, [data-testid="stAppViewContainer"], .stApp,
+[data-testid="stMain"], [data-testid="stMainBlockContainer"] {
+    background:#f5f8f6 !important;
+    color:var(--ew-ink) !important;
+}
+[data-testid="stHeader"] { background:rgba(245,248,246,.96) !important; }
+[data-testid="stToolbar"], [data-testid="stStatusWidget"] { color:#18352a !important; }
+h1, h2, h3, h4, h5, h6,
+p, span, label, li, small, strong, em,
+[data-testid="stMarkdownContainer"],
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] p,
+[data-testid="stCaptionContainer"],
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"],
+.stMarkdown, .stText, .stCaption {
+    color:var(--ew-ink) !important;
+}
+[data-testid="stCaptionContainer"], .stCaption,
+.small-note { color:var(--ew-muted) !important; }
+.hero {
+    background:linear-gradient(120deg,#0e6045,#16865b) !important;
+    color:#ffffff !important; padding:1.5rem 1.8rem; border-radius:18px;
+    margin-bottom:1rem;
+}
+.hero h1, .hero p, .hero span { color:#ffffff !important; }
+.hero h1 { margin:0; font-size:2.15rem; }
+.hero p { margin:.35rem 0 0 0; }
+.metric-card {
+    background:#ffffff !important; border:1px solid #dce9e1;
+    border-radius:14px; padding:1rem 1.1rem; min-height:108px;
+}
+.metric-card * { color:#18352a !important; }
+/* Make all form controls readable and consistent with the light theme. */
+input, textarea,
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div,
+[data-testid="stNumberInput"] button,
+[data-testid="stSelectbox"] [role="combobox"] {
+    background:#ffffff !important; color:#18352a !important;
+    border-color:#b8cec1 !important;
+}
+input, textarea { -webkit-text-fill-color:#18352a !important; }
+[data-baseweb="select"] *, [role="option"], [role="listbox"] * {
+    color:#18352a !important;
+}
+[data-testid="stSlider"] *, [data-testid="stRadio"] *,
+[data-testid="stCheckbox"] *, [data-testid="stToggle"] * {
+    color:#18352a !important;
+}
+div.stButton > button[kind="primary"] {
+    background:#16865b !important; border-color:#16865b !important;
+    color:#ffffff !important;
+}
+div.stButton > button[kind="primary"] * { color:#ffffff !important; }
+[data-testid="stAlert"] { color:#18352a !important; }
+[data-testid="stAlert"] p { color:inherit !important; }
 </style>
 <div class="hero">
   <h1>ðŸŽ“ EventWise</h1>
